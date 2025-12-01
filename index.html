@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Curitiba Match • Agende seu jogo</title>
+
+  <!-- Paleta: azul, verde e branco -->
+  <style>
+    :root{
+      --azul:#1363DF;
+      --azul-escuro:#0A3D9A;
+      --verde:#2DC653;
+      --verde-escuro:#1F8A39;
+      --branco:#FFFFFF;
+      --cinza:#EEF2F6;
+      --preto:#0E1B2A;
+      --sombra: 0 8px 24px rgba(10,61,154,0.15);
+    }
+
+    /* Reset básico */
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--cinza);color:var(--preto);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    button{cursor:pointer;border:none}
+
+    /* Layout principal */
+    .app{
+      min-height:100vh;
+      display:grid;
+      grid-template-rows:auto auto 1fr auto;
+    }
+
+    /* Cabeçalho com animação suave */
+    header{
+      background:linear-gradient(135deg,var(--azul) 0%, var(--azul-escuro) 100%);
+      color:var(--branco);
+      padding:24px 16px;
+      box-shadow:var(--sombra);
+      position:relative;
+      overflow:hidden;
+    }
+    header::after{
+      content:"";
+      position:absolute;
+      inset:-40% -20% auto auto;
+      width:80%;
+      height:200%;
+      background:radial-gradient(ellipse at center, rgba(255,255,255,0.15), transparent 60%);
+      transform:rotate(8deg);
+      animation:fundoPulse 8s ease-in-out infinite;
+    }
+    @keyframes fundoPulse{
+      0%{opacity:.8;transform:rotate(8deg) translateY(0)}
+      50%{opacity:.4;transform:rotate(8deg) translateY(-10px)}
+      100%{opacity:.8;transform:rotate(8deg) translateY(0)}
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:16px;
+    }
+    .logo{
+      width:52px;height:52px;border-radius:12px;
+      background:linear-gradient(135deg,var(--verde) 0%, var(--verde-escuro) 100%);
+      box-shadow:0 6px 16px rgba(47,198,83,0.35);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::before,.logo::after{
+      content:"";
+      position:absolute;
+      inset:10% 10% auto auto;
+      width:75%;height:75%;
+      border-radius:50%;
+      border:2px solid rgba(255,255,255,0.55);
+      filter:drop-shadow(0 2px 8px rgba(255,255,255,0.25));
+      animation:orb 6s ease-in-out infinite;
+    }
+    .logo::after{inset:20% 20% auto auto;width:55%;height:55%;animation-delay:1.2s}
+    @keyframes orb{
+      0%{transform:scale(1)}
+      50%{transform:scale(1.08)}
+      100%{transform:scale(1)}
+    }
+    .brand h1{font-size:1.6rem;margin:0;font-weight:700;letter-spacing:.3px}
+    .brand p{margin:4px 0 0;font-size:.95rem;opacity:.9}
+
+    /* Navegação de esportes */
+    nav{
+      background:var(--branco);
+      padding:8px 12px;
+      position:sticky;
+      top:0;
+      z-index:10;
+      box-shadow:0 4px 14px rgba(13,63,103,0.08);
+      border-bottom:3px solid var(--verde);
+    }
+    .sports-tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .tab{
+      padding:10px 14px;
+      border-radius:999px;
+      background:var(--cinza);
+      color:var(--azul-escuro);
+      font-weight:600;
+      transition:all .25s ease;
+      box-shadow:0 2px 6px rgba(10,61,154,0.08);
+    }
+    .tab:hover{transform:translateY(-2px);background:#E5F2FF}
+    .tab.active{
+      background:linear-gradient(135deg,#E7FFF1 0%, #CFF8DB 100%);
+      color:var(--verde-escuro);
+      border:1px solid var(--verde);
+      box-shadow:0 4px 12px rgba(47,198,83,0.18);
+    }
+
+    /* Conteúdo por esporte */
+    .content{
+      padding:24px 16px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:16px;
+    }
+    .card{
+      grid-column:span 6;
+      background:var(--branco);
+      border-radius:16px;
+      box-shadow:var(--sombra);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      border:1px solid rgba(10,61,154,0.08);
+      transition:transform .25s ease, box-shadow .25s ease;
+      position:relative;
+      isolation:isolate;
+    }
+    @media (min-width:900px){
+      .card{grid-column:span 4}
+    }
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(10,61,154,0.18)}
+    .card-header{
+      background:linear-gradient(135deg,var(--azul) 0%, var(--azul-escuro) 100%);
+      color:var(--branco);
+      padding:16px;
+      position:relative;
+    }
+    .card-header::after{
+      content:"";
+      position:absolute;
+      right:-20px;top:-20px;width:140px;height:140px;
+      background:radial-gradient(circle at center, rgba(255,255,255,0.22), transparent 60%);
+      transform:rotate(12deg);
+      filter:blur(2px);
+    }
+    .card-title{margin:0;font-size:1.15rem;font-weight:700}
+    .chip{
+      display:inline-block;
+      margin-top:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:linear-gradient(135deg,#E5F2FF 0%, #F0F9FF 100%);
+      color:#083763;
+      font-weight:600;
+      border:1px solid rgba(255,255,255,0.7);
+    }
+    .card-body{padding:16px;display:flex;flex-direction:column;gap:8px}
+    .meta{display:flex;flex-direction:column;gap:6px;font-size:.95rem;color:#27496D}
+    .meta-row{display:flex;align-items:center;gap:8px}
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--verde);
+      box-shadow:0 0 0 6px rgba(45,198,83,0.12);
+    }
+    .actions{
+      padding:16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-top:1px solid rgba(10,61,154,0.08);
+    }
+    .btn{
+      padding:10px 14px;border-radius:12px;font-weight:700;
+      transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,var(--verde) 0%, var(--verde-escuro) 100%);
+      color:var(--branco);
+      box-shadow:0 8px 18px rgba(47,198,83,0.35);
+    }
+    .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(47,198,83,0.45)}
+    .btn-ghost{
+      background:transparent;color:var(--azul-escuro);
+      border:2px solid #CDE5FF;
+    }
+    .btn-ghost:hover{background:#E5F2FF}
+
+    /* Formulário de agendamento */
+    .booking{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background:rgba(14,27,42,0.45);
+      backdrop-filter:saturate(150%) blur(4px);
+      z-index:100;
+      animation:fadeIn .25s ease forwards;
+    }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .sheet{
+      width:min(960px,92vw);
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 24px 48px rgba(10,61,154,0.30);
+      background:var(--branco);
+      transform:translateY(16px);
+      animation:sheetIn .25s ease forwards;
+    }
+    @keyframes sheetIn{
+      from{transform:translateY(24px);opacity:.6}
+      to{transform:translateY(0);opacity:1}
+    }
+    .sheet-header{
+      padding:18px 20px;
+      background:linear-gradient(135deg,var(--azul) 0%, var(--azul-escuro) 100%);
+      color:var(--branco);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .sheet-title{margin:0;font-size:1.2rem;font-weight:800}
+    .close{
+      width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,0.18);
+      display:grid;place-items:center;color:#fff;font-weight:900;
+      transition:background .2s ease, transform .2s ease;
+    }
+    .close:hover{background:rgba(255,255,255,0.28);transform:translateY(-2px)}
+
+    .sheet-body{
+      padding:20px;
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:16px;
+      background:linear-gradient(135deg,#F7FBFF 0%, #FFFFFF 100%);
+    }
+    .field{
+      grid-column:span 12;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    @media(min-width:800px){
+      .field.half{grid-column:span 6}
+      .field.third{grid-column:span 4}
+    }
+    label{
+      font-weight:700;color:#083763;
+    }
+    input,select{
+      padding:12px 14px;border-radius:12px;border:2px solid #D7E7FF;background:#fff;
+      font-size:1rem;outline:none;transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus,select:focus{border-color:var(--azul);box-shadow:0 0 0 6px rgba(19,99,223,0.12)}
+    .sheet-footer{
+      padding:18px 20px;
+      display:flex;align-items:center;justify-content:flex-end;gap:12px;
+      border-top:1px solid rgba(10,61,154,0.08);
+      background:#FAFCFF;
+    }
+
+    /* Confirmação */
+    .confirmation{
+      display:none;
+      margin:20px auto;
+      max-width:900px;
+      background:var(--branco);
+      border:1px solid rgba(10,61,154,0.10);
+      border-radius:16px;
+      box-shadow:var(--sombra);
+      overflow:hidden;
+    }
+    .confirmation-head{
+      padding:16px;
+      background:linear-gradient(135deg,#E7FFF1 0%, #CFF8DB 100%);
+      color:#0E4020;
+      font-weight:800;
+      display:flex;align-items:center;gap:10px;
+    }
+    .confirmation-body{padding:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .conf-item{grid-column:span 6;background:#F7FBFF;border:1px solid #E6F0FF;border-radius:12px;padding:12px}
+    @media(min-width:900px){.conf-item{grid-column:span 3}}
+
+    /* Rodapé */
+    footer{
+      background:#0A2A4A;color:#EAF3FF;padding:24px 16px;margin-top:24px;
+    }
+    .footer-grid{
+      display:grid;grid-template-columns:repeat(12,1fr);gap:16px;max-width:1200px;margin:0 auto;
+    }
+    .foot-col{grid-column:span 12}
+    @media(min-width:900px){.foot-col{grid-column:span 4}}
+    .badge{
+      display:inline-block;padding:6px 10px;border-radius:999px;background:#06345F;color:#CFE6FF;border:1px solid #0E4E87;font-weight:700
+    }
+
+    /* Esconder seções e transições */
+    .section{display:none;animation:fadeIn .25s ease}
+    .section.active{display:block}
+
+    /* Pequenas animações utilitárias */
+    .float{
+      animation:float 4s ease-in-out infinite;
+    }
+    @keyframes float{
+      0%{transform:translateY(0)}
+      50%{transform:translateY(-6px)}
+      100%{transform:translateY(0)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="logo float" aria-hidden="true"></div>
+        <div>
+          <h1>Arena Connect</h1>
+          <p>Encontre o lugar certo, marque a data e jogue contra seu adversário.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navegação -->
+    <nav aria-label="Selecionar esporte">
+      <div class="sports-tabs">
+        <button class="tab active" data-target="futebol">Futebol</button>
+        <button class="tab" data-target="futsal">Futsal</button>
+        <button class="tab" data-target="queimada">Queimada</button>
+        <button class="tab" data-target="voleibol">Voleibol</button>
+        <button class="tab" data-target="futvolei">Futevôlei</button>
+        <button class="tab" data-target="handbol">Handebol</button>
+        <button class="tab" data-target="tenisMesa">Tênis de mesa</button>
+        <button class="tab" data-target="voleiAreia">Vôlei de areia</button>
+      </div>
+    </nav>
+
+    <!-- Confirmação -->
+    <section id="confirmation" class="confirmation" aria-live="polite" aria-atomic="true">
+      <div class="confirmation-head">
+        ✅ Agendamento confirmado!
+      </div>
+      <div class="confirmation-body" id="confirmationBody">
+        <!-- preenchido via JS -->
+      </div>
+    </section>
+
+    <!-- Conteúdo por esporte -->
+    <main class="content">
+
+      <!-- Futebol (society/grama sintética) -->
+      <section id="futebol" class="section active">
+        <div class="grid">
+
+          <!-- Duga Sports -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Duga Sports</h3>
+              <span class="chip">Futebol society • 2 quadras cobertas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Endereço:</strong> Dr. Joaquim Ignácio S. da Motta, 1211 - Uberaba</div>
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> Quadras sintéticas, bar, churrasqueiras</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 99154-8775</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.dugasports.com/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futebol','Duga Sports')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- JB Esportes (society) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">JB Esportes & Eventos</h3>
+              <span class="chip">Futebol society • 4 quadras</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Endereço:</strong> Complexo esportivo no Portão</div>
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> Society (abertas e cobertas), futsal, eventos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> App e WhatsApp</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://jbesportes.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futebol','JB Esportes & Eventos')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Ginásio Apollo (society) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo</h3>
+              <span class="chip">Futebol society • estrutura ampla</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Endereço:</strong> Rua Canal Belém, 8027 - Uberaba</div>
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> Quadras e agendamento de jogos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 3278-2209</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futebol','Ginásio Apollo')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Curitiba em Movimento (municipais) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Curitiba em Movimento (Prefeitura)</h3>
+              <span class="chip">Futebol • reservas em espaços públicos</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Plataforma:</strong> Reservas de espaços físicos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> Futebol, vôlei, tênis etc.</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> Login no portal</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://curitibaemmovimento.curitiba.pr.gov.br/')">Abrir portal</button>
+              <button class="btn btn-primary" onclick="openBooking('Futebol','Curitiba em Movimento')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Campos recomendados (geral/clubes) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sociedade Morgenau / Clubes locais</h3>
+              <span class="chip">Futebol • clubes tradicionais</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Opções:</strong> Clubes e estádios com campos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Observação:</strong> Verificar disponibilidade para jogos amadores</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> Diretamente com o clube</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Futebol','Sociedade Morgenau')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Futsal (quadra indoor, sem areia) -->
+      <section id="futsal" class="section">
+        <div class="grid">
+
+          <!-- Ginásio Apollo (futsal) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo</h3>
+              <span class="chip">Futsal • 4 quadras em madeira IPÊ</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Medidas:</strong> 30m x 17m + laterais</div>
+                <div class="meta-row"><span class="dot"></span><strong>Incluso:</strong> Bola e coletes na locação</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 3278-2209</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/services/futsal/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futsal','Ginásio Apollo')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- JB Esportes (futsal) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">JB Esportes & Eventos</h3>
+              <span class="chip">Futsal • 4 quadras com piso de madeira</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Tamanhos:</strong> 30x16m (padrão)</div>
+                <div class="meta-row"><span class="dot"></span><strong>Iluminação:</strong> LED e ventilação</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> App/WhatsApp</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://jbesportes.com.br/quadras/')">Quadras</button>
+              <button class="btn btn-primary" onclick="openBooking('Futsal','JB Esportes & Eventos')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc Portão (poliesportiva indoor) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc Portão</h3>
+              <span class="chip">Futsal • quadra poliesportiva coberta</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Quadra:</strong> 32m x 16m, piso vinílico</div>
+                <div class="meta-row"><span class="dot"></span><strong>Locação:</strong> seg-sex e sáb, consultar horários</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> 41 3220-8045</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.sescpr.com.br/unidade/sesc-portao/espaco/ginasio-de-esportes-3/')">Ver espaço</button>
+              <button class="btn btn-primary" onclick="openBooking('Futsal','Sesc Portão')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc (curso futsal) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc (aulas de futsal)</h3>
+              <span class="chip">Futsal • iniciação e turmas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Unidades:</strong> Sesc da Esquina, Sesc Rio Negro</div>
+                <div class="meta-row"><span class="dot"></span><strong>Público:</strong> infantil, adolescente e adulto</div>
+                <div class="meta-row"><span class="dot"></span><strong>Valores:</strong> consultar turmas</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.sescpr.com.br/curso/futsal/')">Aulas</button>
+              <button class="btn btn-primary" onclick="openBooking('Futsal','Sesc (aulas)')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Curitiba em Movimento -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Curitiba em Movimento</h3>
+              <span class="chip">Futsal • reservas públicas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Plataforma:</strong> Reservar quadras municipais</div>
+                <div class="meta-row"><span class="dot"></span><strong>Disponibilidade:</strong> conforme agenda</div>
+                <div class="meta-row"><span class="dot"></span><strong>Cadastro:</strong> necessário login</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://curitibaemmovimento.curitiba.pr.gov.br/')">Abrir portal</button>
+              <button class="btn btn-primary" onclick="openBooking('Futsal','Curitiba em Movimento')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Queimada (dodgeball) em quadras indoor -->
+      <section id="queimada" class="section">
+        <div class="grid">
+
+          <!-- Sesc Portão -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc Portão</h3>
+              <span class="chip">Queimada • quadra poliesportiva</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Quadra:</strong> uso para modalidades indoor</div>
+                <div class="meta-row"><span class="dot"></span><strong>Locação:</strong> agenda conforme horários</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> 41 3220-8045</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.sescpr.com.br/unidade/sesc-portao/espaco/ginasio-de-esportes-3/')">Ver espaço</button>
+              <button class="btn btn-primary" onclick="openBooking('Queimada','Sesc Portão')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Ginásio Apollo -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo</h3>
+              <span class="chip">Queimada • quadras indoor</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> múltiplas quadras cobertas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Agendamento:</strong> por contato</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 3278-2209</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Queimada','Ginásio Apollo')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- JB Esportes -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">JB Esportes & Eventos</h3>
+              <span class="chip">Queimada • quadras poliesportivas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> futsal e society, uso recreativo</div>
+                <div class="meta-row"><span class="dot"></span><strong>Iluminação:</strong> LED, vestiários</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> App/WhatsApp</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://jbesportes.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Queimada','JB Esportes & Eventos')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Curitiba em Movimento -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Curitiba em Movimento</h3>
+              <span class="chip">Queimada • reservas públicas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Espaços:</strong> quadras e salas da prefeitura</div>
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> recreativas e esportivas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> via portal</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://curitibaemmovimento.curitiba.pr.gov.br/')">Abrir portal</button>
+              <button class="btn btn-primary" onclick="openBooking('Queimada','Curitiba em Movimento')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc da Esquina (poliesportivo) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc da Esquina</h3>
+              <span class="chip">Queimada • quadra indoor</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> quadras para aulas e recreação</div>
+                <div class="meta-row"><span class="dot"></span><strong>Turmas:</strong> consultar disponibilidade</div>
+                <div class="meta-row"><span class="dot"></span><strong>Agendamento:</strong> unidade Sesc</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Queimada','Sesc da Esquina')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Voleibol (indoor) -->
+      <section id="voleibol" class="section">
+        <div class="grid">
+
+          <!-- Ginásio Apollo -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo</h3>
+              <span class="chip">Voleibol • quadras indoor e agendamento</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> quadras dedicadas ao vôlei</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> por contato</div>
+                <div class="meta-row"><span class="dot"></span><strong>Local:</strong> Uberaba, Curitiba</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Voleibol','Ginásio Apollo')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- JB Esportes -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">JB Esportes & Eventos</h3>
+              <span class="chip">Voleibol • espaço poliesportivo</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> quadras cobertas e abertas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Iluminação:</strong> LED</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> App/WhatsApp</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://jbesportes.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Voleibol','JB Esportes & Eventos')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc (aulas de voleibol) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc (aulas de voleibol)</h3>
+              <span class="chip">Voleibol • turmas e jogos amistosos</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Público:</strong> infantil a adulto</div>
+                <div class="meta-row"><span class="dot"></span><strong>Unidades:</strong> Centro, Esquina, Portão</div>
+                <div class="meta-row"><span class="dot"></span><strong>Aulas:</strong> fundamentos e aperfeiçoamento</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.sescpr.com.br/curso/aulas-de-voleibol/')">Aulas</button>
+              <button class="btn btn-primary" onclick="openBooking('Voleibol','Sesc (aulas)')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- CIA do Voleibol -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">CIA do Voleibol</h3>
+              <span class="chip">Voleibol • equipes e competições</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>História:</strong> 29 anos de projetos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Atuação:</strong> categorias e campeonatos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Inscrições:</strong> testes e turmas</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.ciadovoleibol.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Voleibol','CIA do Voleibol')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Top Vôlei -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Top Vôlei</h3>
+              <span class="chip">Voleibol • centro de treinamento</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Técnica:</strong> treinamentos com equipe especializada</div>
+                <div class="meta-row"><span class="dot"></span><strong>Programa:</strong> formação e performance</div>
+                <div class="meta-row"><span class="dot"></span><strong>Inscrição:</strong> via site</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://topvolei.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Voleibol','Top Vôlei')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Futevôlei (somente areia) -->
+      <section id="futvolei" class="section">
+        <div class="grid">
+
+          <!-- Contorno da Bola -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Contorno da Bola</h3>
+              <span class="chip">Futevôlei • 15 quadras de areia (13 cobertas)</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> Futevôlei, Beach Tennis, Vôlei de praia</div>
+                <div class="meta-row"><span class="dot"></span><strong>Aulas:</strong> iniciantes ao avançado</div>
+                <div class="meta-row"><span class="dot"></span><strong>Locação:</strong> Day use e reservas</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('http://contornodabola.com.br/site/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futevôlei','Contorno da Bola')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Win Esportes de Areia -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Win Esportes de Areia</h3>
+              <span class="chip">Futevôlei • complexo com 12 quadras</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> futevôlei, beach tennis e vôlei de praia</div>
+                <div class="meta-row"><span class="dot"></span><strong>Ambiente:</strong> vibe de praia na cidade</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> conforme agenda</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Futevôlei','Win Esportes de Areia')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- CEL Bacacheri (público) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">CEL Bacacheri (público)</h3>
+              <span class="chip">Futevôlei • quadra pública com areia nova</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> futevôlei, vôlei de praia, beach tennis</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> gratuito em horários livres</div>
+                <div class="meta-row"><span class="dot"></span><strong>Gestão:</strong> Prefeitura</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Futevôlei','CEL Bacacheri')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Paranà Clube (quadras de areia RMG) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Paraná Clube (RMG Areia)</h3>
+              <span class="chip">Futevôlei • treinos e jogos em quadra aberta</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Endereço:</strong> Av. Pres. Kennedy, 2377</div>
+                <div class="meta-row"><span class="dot"></span><strong>Horários:</strong> turmas noturnas 19h/20h</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 98825-4732</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://mcities.com.br/curitiba/descubra-curitiba/futevolei-curitiba/')">Info</button>
+              <button class="btn btn-primary" onclick="openBooking('Futevôlei','Paraná Clube (RMG)')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Ginásio Apollo (areia) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo (areia)</h3>
+              <span class="chip">Futevôlei • beach arena do complexo</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> beach tennis, futevôlei e vôlei de praia</div>
+                <div class="meta-row"><span class="dot"></span><strong>Agendamento:</strong> com a equipe</div>
+                <div class="meta-row"><span class="dot"></span><strong>Local:</strong> Uberaba, Curitiba</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Futevôlei','Ginásio Apollo (areia)')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Handebol (indoor) -->
+      <section id="handbol" class="section">
+        <div class="grid">
+
+          <!-- H10 Escola de Handebol -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">H10 Escola de Handebol</h3>
+              <span class="chip">Handebol • formação esportiva</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Público:</strong> crianças e jovens (6–18)</div>
+                <div class="meta-row"><span class="dot"></span><strong>Metodologia:</strong> pedagogia do jogo</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> via site</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.h10escoladehandebol.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Handebol','H10 Escola de Handebol')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc Portão (poliesportiva) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc Portão</h3>
+              <span class="chip">Handebol • quadra poliesportiva</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Quadra:</strong> 32m x 16m</div>
+                <div class="meta-row"><span class="dot"></span><strong>Locação:</strong> agenda definida</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> 41 3220-8045</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://www.sescpr.com.br/unidade/sesc-portao/espaco/ginasio-de-esportes-3/')">Ver espaço</button>
+              <button class="btn btn-primary" onclick="openBooking('Handebol','Sesc Portão')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Ginásio Apollo -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo</h3>
+              <span class="chip">Handebol • quadras indoor para jogos</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> múltiplas quadras</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> contato direto</div>
+                <div class="meta-row"><span class="dot"></span><strong>Local:</strong> Uberaba, Curitiba</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Handebol','Ginásio Apollo')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- JB Esportes -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">JB Esportes & Eventos</h3>
+              <span class="chip">Handebol • espaço poliesportivo</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> quadras cobertas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Iluminação:</strong> LED</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> App/WhatsApp</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://jbesportes.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Handebol','JB Esportes & Eventos')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Curitiba em Movimento -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Curitiba em Movimento</h3>
+              <span class="chip">Handebol • reservas públicas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Espaços:</strong> quadras e ginásios</div>
+                <div class="meta-row"><span class="dot"></span><strong>Agenda:</strong> conforme disponibilidade</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> via portal</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://curitibaemmovimento.curitiba.pr.gov.br/')">Abrir portal</button>
+              <button class="btn btn-primary" onclick="openBooking('Handebol','Curitiba em Movimento')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Tênis de mesa -->
+      <section id="tenisMesa" class="section">
+        <div class="grid">
+
+          <!-- Sociedade Thalia -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sociedade Thalia</h3>
+              <span class="chip">Tênis de mesa • clube tradicional</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> mesas e treinos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> clube/associação</div>
+                <div class="meta-row"><span class="dot"></span><strong>Observação:</strong> consultar disponibilidade</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Tênis de mesa','Sociedade Thalia')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Nikkei -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Nikkei Curitiba</h3>
+              <span class="chip">Tênis de mesa • clube e treinos</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> clube/associação</div>
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> mesas e eventos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Observação:</strong> consultar vagas</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Tênis de mesa','Nikkei Curitiba')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Sesc da Esquina -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Sesc da Esquina</h3>
+              <span class="chip">Tênis de mesa • treinos e aulas</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Recomendação:</strong> comunidade indica para treinos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> unidade Sesc</div>
+                <div class="meta-row"><span class="dot"></span><strong>Observação:</strong> consultar horários</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Tênis de mesa','Sesc da Esquina')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Projeto municipal (esporte estudantil) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Projeto municipal (TM)</h3>
+              <span class="chip">Tênis de mesa • esporte estudantil</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Gestão:</strong> Prefeitura de Curitiba</div>
+                <div class="meta-row"><span class="dot"></span><strong>Programas:</strong> categorias e eventos</div>
+                <div class="meta-row"><span class="dot"></span><strong>Inscrição:</strong> via ficha e calendário</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Tênis de mesa','Projeto municipal (TM)')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Espaços públicos (quando disponíveis) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Espaços públicos (Sesc/Praças)</h3>
+              <span class="chip">Tênis de mesa • conforme disponibilidade</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Opções:</strong> Sesc e praças da cidadania</div>
+                <div class="meta-row"><span class="dot"></span><strong>Nota:</strong> verificar mesas disponíveis</div>
+                <div class="meta-row"><span class="dot"></span><strong>Indicação:</strong> comunidade TM local</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Tênis de mesa','Espaços públicos (TM)')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Vôlei de areia (praia) -->
+      <section id="voleiAreia" class="section">
+        <div class="grid">
+
+          <!-- Contorno da Bola -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Contorno da Bola</h3>
+              <span class="chip">Vôlei de praia • 15 quadras de areia</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> vôlei de praia, beach tennis, futevôlei</div>
+                <div class="meta-row"><span class="dot"></span><strong>Aulas:</strong> todas as idades e níveis</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> locação de quadras</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('http://contornodabola.com.br/site/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Vôlei de areia','Contorno da Bola')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Win Esportes de Areia -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Win Esportes de Areia</h3>
+              <span class="chip">Vôlei de praia • complexo com 12 quadras</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> areia, música, ambiente de praia</div>
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> vôlei/futevôlei/beach tennis</div>
+                <div class="meta-row"><span class="dot"></span><strong>Reserva:</strong> conforme agenda</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Vôlei de areia','Win Esportes de Areia')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- CEL Bacacheri -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">CEL Bacacheri (público)</h3>
+              <span class="chip">Vôlei de praia • quadra pública</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> areia e marcações novas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Modalidades:</strong> vôlei de praia e futevôlei</div>
+                <div class="meta-row"><span class="dot"></span><strong>Acesso:</strong> gratuito em horários livres</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" onclick="openBooking('Vôlei de areia','CEL Bacacheri')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Paranà Clube (RMG Areia) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Paraná Clube (RMG Areia)</h3>
+              <span class="chip">Vôlei de praia • quadra aberta</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Endereço:</strong> Av. Pres. Kennedy, 2377</div>
+                <div class="meta-row"><span class="dot"></span><strong>Treinos:</strong> horários fixos e reservas</div>
+                <div class="meta-row"><span class="dot"></span><strong>Contato:</strong> (41) 98825-4732</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://mcities.com.br/curitiba/descubra-curitiba/futevolei-curitiba/')">Info</button>
+              <button class="btn btn-primary" onclick="openBooking('Vôlei de areia','Paraná Clube (RMG)')">Marcar aqui</button>
+            </div>
+          </article>
+
+          <!-- Ginásio Apollo (areia) -->
+          <article class="card">
+            <div class="card-header">
+              <h3 class="card-title">Ginásio Apollo (areia)</h3>
+              <span class="chip">Vôlei de praia • beach arena do complexo</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <div class="meta-row"><span class="dot"></span><strong>Estrutura:</strong> quadras de areia</div>
+                <div class="meta-row"><span class="dot"></span><strong>Agendamento:</strong> equipe Apollo</div>
+                <div class="meta-row"><span class="dot"></span><strong>Local:</strong> Uberaba, Curitiba</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost" onclick="openSite('https://ginasioapollo.com.br/')">Site</button>
+              <button class="btn btn-primary" onclick="openBooking('Vôlei de areia','Ginásio Apollo (areia)')">Marcar aqui</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Formulário em modal -->
+      <section id="booking" class="booking" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+        <div class="sheet">
+          <div class="sheet-header">
+            <h3 id="bookingTitle" class="sheet-title">Agendar partida</h3>
+            <button class="close" aria-label="Fechar" onclick="closeBooking()">✕</button>
+          </div>
+          <form id="bookingForm" onsubmit="submitBooking(event)">
+            <div class="sheet-body">
+
+              <div class="field third">
+                <label for="sport">Esporte</label>
+                <input id="sport" name="sport" type="text" readonly />
+              </div>
+
+              <div class="field third">
+                <label for="venue">Local</label>
+                <input id="venue" name="venue" type="text" readonly />
+              </div>
+
+              <div class="field third">
+                <label for="date">Data</label>
+                <input id="date" name="date" type="date" required />
+              </div>
+
+              <div class="field third">
+                <label for="time">Horário</label>
+                <input id="time" name="time" type="time" required />
+              </div>
+
+              <div class="field half">
+                <label for="teamA">Time do cliente</label>
+                <input id="teamA" name="teamA" type="text" placeholder="Nome do seu time" required />
+              </div>
+
+              <div class="field half">
+                <label for="teamB">Time adversário</label>
+                <input id="teamB" name="teamB" type="text" placeholder="Nome do time adversário" required />
+              </div>
+
+              <div class="field">
+                <label for="notes">Observações (opcional)</label>
+                <input id="notes" name="notes" type="text" placeholder="Uniforme, bolas, árbitro, regras combinadas..." />
+              </div>
+
+            </div>
+            <div class="sheet-footer">
+              <button type="button" class="btn btn-ghost" onclick="closeBooking()">Cancelar</button>
+              <button type="submit" class="btn btn-primary">Confirmar agendamento</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+      <div class="footer-grid">
+        <div class="foot-col">
+          <div class="badge">Curitiba Match</div>
+          <p style="margin-top:10px">Projeto de agendamento esportivo com foco em experiência simples, animações leves e paleta azul, verde e branco.</p>
+        </div>
+        <div class="foot-col">
+          <div class="badge">Como funciona</div>
+          <p style="margin-top:10px">Escolha o esporte, selecione um local adequado, marque data e horário, informe os times. A confirmação aparece acima com todos os detalhes.</p>
+        </div>
+        <div class="foot-col">
+          <div class="badge">Observação</div>
+          <p style="margin-top:10px">Verifique a disponibilidade real com cada local. Este site registra seu agendamento e ajuda a organizar partidas, mas não integra com calendários externos.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Script -->
+  <script>
+    // Tabs de esportes
+    const tabs = document.querySelectorAll('.tab');
+    const sections = document.querySelectorAll('.section');
+
+    tabs.forEach(tab=>{
+      tab.addEventListener('click', ()=>{
+        tabs.forEach(t=>t.classList.remove('active'));
+        tab.classList.add('active');
+        const target = tab.getAttribute('data-target');
+        sections.forEach(sec=>{
+          sec.classList.toggle('active', sec.id === target);
+        });
+        // ao trocar, esconder confirmação
+        hideConfirmation();
+      });
+    });
+
+    // Helpers de modal
+    const booking = document.getElementById('booking');
+    const sportInput = document.getElementById('sport');
+    const venueInput = document.getElementById('venue');
+
+    function openBooking(sport, venue){
+      sportInput.value = sport;
+      venueInput.value = venue;
+      booking.style.display = 'flex';
+      document.getElementById('date').focus();
+    }
+    function closeBooking(){
+      booking.style.display = 'none';
+      document.getElementById('bookingForm').reset();
+    }
+
+    // Links externos
+    function openSite(url){
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Confirmação
+    const confirmation = document.getElementById('confirmation');
+    const confirmationBody = document.getElementById('confirmationBody');
+
+    function hideConfirmation(){
+      confirmation.style.display = 'none';
+      confirmationBody.innerHTML = '';
+    }
+
+    function submitBooking(e){
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+
+      // validação simples
+      if(!data.date || !data.time || !data.teamA || !data.teamB){
+        alert('Por favor, preencha data, horário e os times.');
+        return;
+      }
+
+      // Montar confirmação
+      const items = [
+        {label:'Esporte', value:data.sport},
+        {label:'Local', value:data.venue},
+        {label:'Data', value:data.date},
+        {label:'Horário', value:data.time},
+        {label:'Time do cliente', value:data.teamA},
+        {label:'Time adversário', value:data.teamB},
+        {label:'Observações', value:data.notes || '—'}
+      ];
+
+      confirmationBody.innerHTML = items.map(item=>`
+        <div class="conf-item">
+          <strong>${item.label}:</strong>
+          <div style="margin-top:6px">${item.value}</div>
+        </div>
+      `).join('');
+
+      confirmation.style.display = 'block';
+      closeBooking();
+
+      // feedback visual
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // Acessibilidade simples: fechar com ESC
+    document.addEventListener('keydown', (ev)=>{
+      if(ev.key==='Escape' && booking.style.display==='flex'){ closeBooking(); }
+    });
+  </script>
